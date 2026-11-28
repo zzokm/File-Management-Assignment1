@@ -80,41 +80,6 @@ void IndexEngine::updatePrimaryKey(vector<PrimaryIndexEntry>& index, const strin
     insertPrimary(index, newKey, offset);
 }
 
-void IndexEngine::updateDoctorIDIndexes(const string& oldID, const string& newID, int offset) {
-    if (oldID.empty() || newID.empty() || oldID == newID) return;
-    if (binarySearchPrimary(docPrimary, oldID) == -1 || binarySearchPrimary(docPrimary, newID) != -1) return;
-
-    // Replace the doctor's ID in doctor-name and specialty inverted lists.
-    // [UPDATED] Copy the secondary keys first because deletion can erase an index entry.
-    vector<string> nameKeys, specialtyKeys;
-    for (const auto& entry : docNameSec) nameKeys.push_back(entry.secondaryKey);
-    for (const auto& entry : docSpecSec) specialtyKeys.push_back(entry.secondaryKey);
-    for (const string& secKey : nameKeys) {
-        vector<string> values = getFromSecondary(docNameSec, DOC_NAME_INV_FILE, secKey);
-        for (const string& value : values) if (value == oldID) {
-            deleteFromSecondary(docNameSec, DOC_NAME_INV_FILE, secKey, oldID);
-            addSecondary(docNameSec, DOC_NAME_INV_FILE, secKey, newID);
-            break;
-        }
-    }
-    for (const string& secKey : specialtyKeys) {
-        vector<string> values = getFromSecondary(docSpecSec, DOC_SPEC_INV_FILE, secKey);
-        for (const string& value : values) if (value == oldID) {
-            deleteFromSecondary(docSpecSec, DOC_SPEC_INV_FILE, secKey, oldID);
-            addSecondary(docSpecSec, DOC_SPEC_INV_FILE, secKey, newID);
-            break;
-        }
-    }
-
-    // Move all appointments from the old Doctor-ID bucket to the new one.
-    vector<string> appointments = getFromSecondary(appDocIdSec, APP_DOCID_INV_FILE, oldID);
-    for (const string& appointmentID : appointments) {
-        deleteFromSecondary(appDocIdSec, APP_DOCID_INV_FILE, oldID, appointmentID);
-        addSecondary(appDocIdSec, APP_DOCID_INV_FILE, newID, appointmentID);
-    }
-    updatePrimaryKey(docPrimary, oldID, newID, offset);
-}
-
 int IndexEngine::binarySearchSecondary(const vector<SecondaryIndexEntry>& index, const string& secKey) const {
     int l = 0, r = (int)index.size() - 1;
     while (l <= r) {
