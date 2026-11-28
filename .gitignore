@@ -70,3 +70,6 @@ Thumbs.db
 # Temporary & log files
 *.log
 *.tmp
+
+# Markdown documentation files
+*.md
