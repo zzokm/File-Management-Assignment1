@@ -31,6 +31,7 @@ public:
     void insertPrimary(vector<PrimaryIndexEntry>& index, const string& key, int offset);
     void deletePrimary(vector<PrimaryIndexEntry>& index, const string& key);
     void updatePrimaryKey(vector<PrimaryIndexEntry>& index, const string& oldKey, const string& newKey, int offset);
+    void updateDoctorIDIndexes(const string& oldID, const string& newID, int offset);
 
     // Secondary Index Methods
     int binarySearchSecondary(const vector<SecondaryIndexEntry>& index, const string& secKey) const;
